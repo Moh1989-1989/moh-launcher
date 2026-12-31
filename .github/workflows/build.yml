@@ -34,8 +34,7 @@ jobs:
           else
             ffmpeg -y -f lavfi -i color=c=black:s=720x720:d=3 -c:v libx264 -pix_fmt yuv420p app/src/main/res/raw/avatar_loop.mp4
           fi       
-        python3 -c 'p="app/src/main/AndroidManifest.xml"; s=open(p).read(); open(p,"w").write(s.replace("HOME\" />", "HOME\" /><category android:name=\"android.intent.category.LAUNCHER\" />"))'
-
+        sed -i 's/HOME/LAUNCHER" \/><category android:name="android.intent.category.HOME/' app/src/main/AndroidManifest.xml
       - name: Generate Gradle Wrapper
         run: gradle wrapper --gradle-version 8.7
 
