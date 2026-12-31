@@ -2,8 +2,7 @@ package com.adam.ailancher
 
 import android.net.Uri
 import android.os.Bundle
-import android.view.ViewGroup
-import android.widget.FrameLayout
+import android.widget.VideoView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -16,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -25,11 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,8 +30,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             LiquidGlassLauncherScreen(
                 onAvatarClick = {
-                    ChatGPTLauncherHelper.launchChatGPTVoice(this)
-                    AutoReturnAccessibilityService.shouldReturnHome = true
+                    try {
+                        ChatGPTLauncherHelper.launchChatGPTVoice(this)
+                        AutoReturnAccessibilityService.shouldReturnHome = true
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             )
         }
@@ -48,28 +45,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun LiquidGlassLauncherScreen(onAvatarClick: () -> Unit) {
     val context = LocalContext.current
-
-    val exoPlayer = remember {
-        try {
-            ExoPlayer.Builder(context).build().apply {
-                val resId = context.resources.getIdentifier("avatar_loop", "raw", context.packageName)
-                if (resId != 0) {
-                    val uri = Uri.parse("android.resource://${context.packageName}/$resId")
-                    setMediaItem(MediaItem.fromUri(uri))
-                    repeatMode = Player.REPEAT_MODE_ALL
-                    volume = 0f
-                    prepare()
-                    playWhenReady = true
-                }
-            }
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose { exoPlayer?.release() }
-    }
 
     Box(
         modifier = Modifier
@@ -81,13 +56,7 @@ fun LiquidGlassLauncherScreen(onAvatarClick: () -> Unit) {
             ),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(280.dp)
-                .blur(50.dp)
-                .background(Color(0xFF38BDF8).copy(alpha = 0.25f), CircleShape)
-        )
-
+        // الحاوية الزجاجية (Liquid Glass Card) بدون تأثير blur الثقيل لضمان الاستقرار
         Box(
             modifier = Modifier
                 .size(300.dp)
@@ -114,22 +83,34 @@ fun LiquidGlassLauncherScreen(onAvatarClick: () -> Unit) {
                 .clickable { onAvatarClick() },
             contentAlignment = Alignment.Center
         ) {
-            if (exoPlayer != null) {
+            val resId = remember {
+                context.resources.getIdentifier("avatar_loop", "raw", context.packageName)
+            }
+
+            if (resId != 0) {
                 AndroidView(
                     factory = { ctx ->
-                        PlayerView(ctx).apply {
-                            player = exoPlayer
-                            useController = false
-                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                            layoutParams = FrameLayout.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT
-                            )
+                        VideoView(ctx).apply {
+                            val uri = Uri.parse("android.resource://${ctx.packageName}/$resId")
+                            setVideoURI(uri)
+                            setOnPreparedListener { mp ->
+                                mp.isLooping = true
+                                mp.setVolume(0f, 0f)
+                                start()
+                            }
+                            setOnErrorListener { _, _, _ -> true }
                         }
                     },
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(48.dp))
+                )
+            } else {
+                Text(
+                    text = "moh AI",
+                    color = Color.White,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
