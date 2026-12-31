@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">Adam AI</string>
+    <string name="app_name">moh AI</string>
     <string name="accessibility_service_description">يستخدم للعودة تلقائياً إلى واجهة اللانشر بعد بدء المحادثة الصوتية في ChatGPT.</string>
 </resources>
