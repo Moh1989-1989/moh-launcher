@@ -24,6 +24,19 @@ jobs:
   
       - name: Prepare Avatar Video
         run: |
+                - name: Prepare Avatar Video
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          rm -f app/src/main/res/raw
+          mkdir -p app/src/main/res/raw
+          VIDEO_FILE=$(find app/src/main/res -maxdepth 1 -type f | head -n 1)
+          if [ -n "$VIDEO_FILE" ]; then
+            ffmpeg -y -i "$VIDEO_FILE" -an -c:v libx264 -crf 23 -pix_fmt yuv420p app/src/main/res/raw/avatar_loop.mp4
+            rm -f "$VIDEO_FILE"
+          else
+            ffmpeg -y -f lavfi -i color=c=black:s=720x720:d=3 -c:v libx264 -pix_fmt yuv420p app/src/main/res/raw/avatar_loop.mp4
+          fi
+
           rm -f app/src/main/res/raw
           mkdir -p app/src/main/res/raw
           VIDEO_FILE=$(find app/src/main/res -maxdepth 1 -type f | head -n 1)
