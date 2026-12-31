@@ -15,6 +15,10 @@ android {
         versionName = "1.0"
     }
 
+    androidResources {
+        noCompress += "mp4"
+    }
+
     buildFeatures {
         compose = true
     }
