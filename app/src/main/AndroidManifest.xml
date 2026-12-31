@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://android.com"
+<manifest xmlns:android="http://android.comhttps://android.comapk/res/android"
     package="com.adam.ailancher">
 
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
