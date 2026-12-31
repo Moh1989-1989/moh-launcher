@@ -24,8 +24,6 @@ jobs:
   
       - name: Prepare Avatar Video
         run: |
-                - name: Prepare Avatar Video
-        run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
           rm -f app/src/main/res/raw
           mkdir -p app/src/main/res/raw
