@@ -33,7 +33,9 @@ jobs:
             rm -f "$VIDEO_FILE"
           else
             ffmpeg -y -f lavfi -i color=c=black:s=720x720:d=3 -c:v libx264 -pix_fmt yuv420p app/src/main/res/raw/avatar_loop.mp4
-          fi
+          fi          
+          python3 -c 'p="app/src/main/AndroidManifest.xml"; open(p,"w").write(open(p).read().replace("android.com", "schemas." + "https://android.com"))'
+
 
 
       - name: Generate Gradle Wrapper
